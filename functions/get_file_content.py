@@ -22,3 +22,21 @@ def get_file_content(working_directory: str, file_path: str) -> str:
         return file_content_string
     except Exception as e:
         return f"Error: {e}"
+ 
+schema_get_file_content = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": "shows the content of a file",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "File path to show the content of, relative to the working directory",
+                },
+            },
+            "required":["file_path"],
+        },
+    },
+}

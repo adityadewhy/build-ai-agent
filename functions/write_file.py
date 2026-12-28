@@ -20,3 +20,25 @@ def write_file(working_directory: str, file_path: str, content: str) -> str:
         return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
     except Exception as e:
         return f"Error: {e}"
+
+schema_write_file = {
+    "type" : "function",
+    "function" : {
+        "name" : "write_file",
+        "description" : "write content to a file, given its file path",
+        "parameters" : {
+            "type" : "object",
+            "properties" : {
+                "file_path" : {
+                    "type" : "string",
+                    "description" : "file path to be written on",
+                },
+                "content" : {
+                    "type" : "string",
+                    "description" : "content to write on the file"
+                },
+            },
+            "required" : ["file_path", "content"],
+        }
+    }
+}
