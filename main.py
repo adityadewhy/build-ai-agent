@@ -1,4 +1,5 @@
 import os
+import sys
 from dotenv import load_dotenv
 from openai import OpenAI
 import argparse
@@ -29,25 +30,26 @@ messages = [
     {"role":"user", "content":args.user_prompt}
 ]
 
-response = client.chat.completions.create(
-            model = "openrouter/free",
-            messages=messages,
-            tools = available_functions
-        )
+for _ in range(20):
+    response = client.chat.completions.create(
+                model = "openrouter/free",
+                messages=messages,
+                tools = available_functions
+            )
+    message = response.choices[0].message
+    messages.append(message)
 
-if args.verbose:
-    print("User prompt: ", messages[1]["content"])
-    print("Prompt tokens: ", response.usage.prompt_tokens)
-    print("Response tokens: ", response.usage.completion_tokens)
-
-message = response.choices[0].message
-
-if message.tool_calls:
-    for tool_call in message.tool_calls:
-        result_message = call_function(tool_call, verbose=args.verbose)
-        if not result_message.get("content"):
-            raise Exception("Error: Empty tool call result")
-        if args.verbose:
-            print(f"-> {result_message['content']}")
+    if message.tool_calls:
+        for tool_call in message.tool_calls:
+            result_message = call_function(tool_call, verbose=args.verbose)
+            messages.append(result_message)
+            if not result_message.get("content"):
+                raise Exception("Error: Empty tool call result")
+            if args.verbose:
+                print(f"-> {result_message['content']}")
+    else:
+        print(f"Final response:\n{message.content}")
+        break
 else:
-    print(message.content)
+    print("Error: Maximum iterations reached without a final response.")
+    sys.exit(1)
